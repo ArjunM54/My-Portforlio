@@ -33,6 +33,7 @@ jobs:
       - name: Build production site for GitHub Pages
         env:
           VITE_BASE_PATH: /My-Portforlio/
+          VITE_FORMSPREE_ENDPOINT: ${{ secrets.VITE_FORMSPREE_ENDPOINT }}
         run: npm run build
 
       - name: Setup Pages

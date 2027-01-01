@@ -1,5 +1,18 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowUpRight, Check, Copy, Github, Linkedin, Mail, Send } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import {
+  AlertCircle,
+  ArrowUpRight,
+  Check,
+  CheckCircle2,
+  Copy,
+  Github,
+  Linkedin,
+  Loader2,
+  Mail,
+  Send,
+} from 'lucide-react';
+import { useReducedMotion } from '../hooks/useScrollAnimation';
 import { MagneticButton } from './MagneticButton';
 import { SectionBackdrop } from './SectionBackdrop';
 
@@ -8,6 +21,7 @@ interface FormValues {
   email: string;
   subject: string;
   message: string;
+  honeypot: string;
 }
 
 interface FormErrors {
@@ -17,75 +31,142 @@ interface FormErrors {
   message?: string;
 }
 
+type SubmitStatus = 'idle' | 'submitting' | 'success' | 'error';
+
 const INITIAL_VALUES: FormValues = {
   name: '',
   email: '',
   subject: '',
   message: '',
+  honeypot: '',
 };
 
+const FORMSPREE_ENDPOINT = (import.meta.env.VITE_FORMSPREE_ENDPOINT ?? '').trim();
+
 export function Contact() {
+  const reducedMotion = useReducedMotion();
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<FormErrors>({});
   const [copiedEmail, setCopiedEmail] = useState(false);
-  const [preparedDraft, setPreparedDraft] = useState<{
-    mailtoHref: string;
-    summaryText: string;
-  } | null>(null);
-  const [copiedDraft, setCopiedDraft] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState<SubmitStatus>('idle');
+  const [feedbackMessage, setFeedbackMessage] = useState<string>('');
+
+  const isSubmitting = submitStatus === 'submitting';
 
   const validate = (data: FormValues): FormErrors => {
     const next: FormErrors = {};
-    if (!data.name.trim() || data.name.trim().length < 2) {
-      next.name = 'Please enter your name (at least 2 characters).';
+    const name = data.name.trim();
+    const email = data.email.trim();
+    const subject = data.subject.trim();
+    const message = data.message.trim();
+
+    if (name.length < 2 || name.length > 100) {
+      next.name = 'Please enter your name (2–100 characters).';
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
       next.email = 'Please enter a valid email address.';
     }
-    if (!data.subject.trim() || data.subject.trim().length < 3) {
-      next.subject = 'Please add a short subject line.';
+    if (subject.length < 3 || subject.length > 150) {
+      next.subject = 'Please add a subject line (3–150 characters).';
     }
-    if (!data.message.trim() || data.message.trim().length < 10) {
-      next.message = 'Please write a message of at least 10 characters.';
+    if (message.length < 10 || message.length > 3000) {
+      next.message = 'Please write a message between 10 and 3,000 characters.';
     }
     return next;
   };
 
   const handleChange = (field: keyof FormValues, value: string) => {
     setValues((prev) => ({ ...prev, [field]: value }));
-    if (errors[field]) {
+    if (field !== 'honeypot' && errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: undefined }));
     }
-    if (preparedDraft) {
-      setPreparedDraft(null);
+    if (submitStatus === 'success' || submitStatus === 'error') {
+      setSubmitStatus('idle');
+      setFeedbackMessage('');
     }
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const nextErrors = validate(values);
-    if (Object.keys(nextErrors).length > 0) {
-      setErrors(nextErrors);
-      setPreparedDraft(null);
+    if (isSubmitting) return;
+
+    // Silently ignore automated bot submissions that populate the honeypot field
+    if (values.honeypot.trim().length > 0) {
+      setValues(INITIAL_VALUES);
+      setSubmitStatus('success');
+      setFeedbackMessage('Thank you. Your message has been received.');
       return;
     }
 
-    const bodyLines = [
-      `Name: ${values.name.trim()}`,
-      `Email: ${values.email.trim()}`,
-      '',
-      values.message.trim(),
-    ].join('\n');
+    const nextErrors = validate(values);
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      setSubmitStatus('idle');
+      setFeedbackMessage('');
+      return;
+    }
 
-    const mailtoHref = `mailto:arjunm4017@gmail.com?subject=${encodeURIComponent(
-      values.subject.trim()
-    )}&body=${encodeURIComponent(bodyLines)}`;
+    if (!FORMSPREE_ENDPOINT) {
+      setErrors({});
+      setSubmitStatus('error');
+      setFeedbackMessage(
+        'Form service is not configured yet (missing VITE_FORMSPREE_ENDPOINT). Please email arjunm4017@gmail.com directly.'
+      );
+      return;
+    }
 
     setErrors({});
-    setPreparedDraft({
-      mailtoHref,
-      summaryText: `To: arjunm4017@gmail.com\nSubject: ${values.subject.trim()}\n\n${bodyLines}`,
-    });
+    setSubmitStatus('submitting');
+    setFeedbackMessage('');
+
+    try {
+      const response = await fetch(FORMSPREE_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: values.name.trim(),
+          email: values.email.trim(),
+          subject: values.subject.trim(),
+          message: values.message.trim(),
+          _subject: `Portfolio Contact: ${values.subject.trim()}`,
+          _replyto: values.email.trim(),
+        }),
+      });
+
+      if (!response.ok) {
+        let errorDetail = 'Unable to send your message right now. Please try again shortly.';
+        try {
+          const payload = (await response.json()) as {
+            errors?: Array<{ message?: string }>;
+            error?: string;
+          };
+          if (payload.errors?.[0]?.message) {
+            errorDetail = payload.errors[0].message;
+          } else if (payload.error) {
+            errorDetail = payload.error;
+          }
+        } catch {
+          // Preserve default error message when response body is not JSON
+        }
+        setSubmitStatus('error');
+        setFeedbackMessage(errorDetail);
+        return;
+      }
+
+      setValues(INITIAL_VALUES);
+      setSubmitStatus('success');
+      setFeedbackMessage(
+        'Message sent successfully. Thank you for reaching out—I will reply to your email soon.'
+      );
+    } catch {
+      setSubmitStatus('error');
+      setFeedbackMessage(
+        'Network error while sending your message. Your draft has been kept—please check your connection and try again.'
+      );
+    }
   };
 
   const copyDirectEmail = async () => {
@@ -95,17 +176,6 @@ export function Contact() {
       window.setTimeout(() => setCopiedEmail(false), 2200);
     } catch {
       setCopiedEmail(false);
-    }
-  };
-
-  const copyPreparedMessage = async () => {
-    if (!preparedDraft) return;
-    try {
-      await navigator.clipboard.writeText(preparedDraft.summaryText);
-      setCopiedDraft(true);
-      window.setTimeout(() => setCopiedDraft(false), 2200);
-    } catch {
-      setCopiedDraft(false);
     }
   };
 
@@ -204,13 +274,28 @@ export function Contact() {
           </div>
         </div>
 
-        {/* Right Column: Validated Contact Form */}
+        {/* Right Column: Validated Formspree Contact Form */}
         <div className="lg:col-span-7">
           <form
             onSubmit={handleSubmit}
             noValidate
+            aria-busy={isSubmitting}
             className="rounded-3xl border border-[var(--border)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-soft)] sm:p-8"
           >
+            {/* Hidden spam-protection honeypot field */}
+            <div aria-hidden="true" className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0">
+              <label htmlFor="contact-company">Leave this field empty</label>
+              <input
+                id="contact-company"
+                name="_gotcha"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={values.honeypot}
+                onChange={(e) => handleChange('honeypot', e.target.value)}
+              />
+            </div>
+
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div>
                 <label
@@ -224,12 +309,14 @@ export function Contact() {
                   name="name"
                   type="text"
                   autoComplete="name"
+                  required
+                  disabled={isSubmitting}
                   value={values.name}
                   onChange={(e) => handleChange('name', e.target.value)}
                   aria-invalid={Boolean(errors.name)}
                   aria-describedby={errors.name ? 'contact-name-error' : undefined}
                   placeholder="Your name"
-                  className="mt-2 min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--text-primary)] focus:outline-none"
+                  className="mt-2 min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-all duration-200 hover:border-[var(--border-strong)] focus:border-[var(--text-primary)] focus:ring-2 focus:ring-[var(--accent)]/40 focus:outline-none disabled:opacity-60"
                 />
                 {errors.name && (
                   <p id="contact-name-error" role="alert" className="mt-1.5 text-xs text-red-500">
@@ -250,12 +337,14 @@ export function Contact() {
                   name="email"
                   type="email"
                   autoComplete="email"
+                  required
+                  disabled={isSubmitting}
                   value={values.email}
                   onChange={(e) => handleChange('email', e.target.value)}
                   aria-invalid={Boolean(errors.email)}
                   aria-describedby={errors.email ? 'contact-email-error' : undefined}
                   placeholder="you@company.com"
-                  className="mt-2 min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--text-primary)] focus:outline-none"
+                  className="mt-2 min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-all duration-200 hover:border-[var(--border-strong)] focus:border-[var(--text-primary)] focus:ring-2 focus:ring-[var(--accent)]/40 focus:outline-none disabled:opacity-60"
                 />
                 {errors.email && (
                   <p id="contact-email-error" role="alert" className="mt-1.5 text-xs text-red-500">
@@ -276,12 +365,14 @@ export function Contact() {
                 id="contact-subject"
                 name="subject"
                 type="text"
+                required
+                disabled={isSubmitting}
                 value={values.subject}
                 onChange={(e) => handleChange('subject', e.target.value)}
                 aria-invalid={Boolean(errors.subject)}
                 aria-describedby={errors.subject ? 'contact-subject-error' : undefined}
                 placeholder="Internship opportunity / Project collaboration"
-                className="mt-2 min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--text-primary)] focus:outline-none"
+                className="mt-2 min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-all duration-200 hover:border-[var(--border-strong)] focus:border-[var(--text-primary)] focus:ring-2 focus:ring-[var(--accent)]/40 focus:outline-none disabled:opacity-60"
               />
               {errors.subject && (
                 <p id="contact-subject-error" role="alert" className="mt-1.5 text-xs text-red-500">
@@ -301,12 +392,14 @@ export function Contact() {
                 id="contact-message"
                 name="message"
                 rows={5}
+                required
+                disabled={isSubmitting}
                 value={values.message}
                 onChange={(e) => handleChange('message', e.target.value)}
                 aria-invalid={Boolean(errors.message)}
                 aria-describedby={errors.message ? 'contact-message-error' : undefined}
                 placeholder="Tell me about the role, project, or timeline..."
-                className="mt-2 w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] px-4 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--text-primary)] focus:outline-none"
+                className="mt-2 w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] px-4 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-all duration-200 hover:border-[var(--border-strong)] focus:border-[var(--text-primary)] focus:ring-2 focus:ring-[var(--accent)]/40 focus:outline-none disabled:opacity-60"
               />
               {errors.message && (
                 <p id="contact-message-error" role="alert" className="mt-1.5 text-xs text-red-500">
@@ -317,62 +410,71 @@ export function Contact() {
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
               <p className="text-xs text-[var(--text-muted)]">
-                Static portfolio build: prepares a verified email draft without fake backend
-                submission.
+                Direct messages are delivered to{' '}
+                <span className="font-mono-tech text-[var(--text-secondary)]">
+                  arjunm4017@gmail.com
+                </span>
+                .
               </p>
 
               <MagneticButton
                 type="submit"
-                cursorLabel="DRAFT"
-                className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full bg-[var(--pill-bg)] px-6 py-3 text-sm font-medium text-[var(--pill-fg)] transition-opacity hover:opacity-90"
+                disabled={isSubmitting}
+                className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full bg-[var(--pill-bg)] px-6 py-3 text-sm font-medium text-[var(--pill-fg)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-65"
               >
-                <Send className="h-4 w-4" aria-hidden="true" />
-                <span>Prepare Message</span>
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    <span>Sending...</span>
+                  </>
+                ) : (
+                  <>
+                    <Send className="h-4 w-4" aria-hidden="true" />
+                    <span>Send Message</span>
+                  </>
+                )}
               </MagneticButton>
             </div>
 
-            {/* Honest Draft Confirmation State */}
-            {preparedDraft && (
-              <div
-                role="status"
-                aria-live="polite"
-                className="mt-6 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] p-4"
-              >
-                <p className="text-sm font-medium text-[var(--text-primary)]">
-                  Message validated &amp; ready to send
-                </p>
-                <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                  No backend mail server is connected yet, so nothing was sent automatically. Open
-                  this draft in your mail app or copy it below:
-                </p>
-                <div className="mt-3.5 flex flex-wrap gap-2.5">
-                  <a
-                    href={preparedDraft.mailtoHref}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--pill-bg)] px-4 py-2 text-xs font-medium text-[var(--pill-fg)]"
-                  >
-                    <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Open Email App</span>
-                  </a>
-                  <button
-                    type="button"
-                    onClick={copyPreparedMessage}
-                    className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-medium text-[var(--text-primary)]"
-                  >
-                    {copiedDraft ? (
-                      <>
-                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Draft Copied</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Copy Message</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-            )}
+            {/* Accessible Submission Status Feedback */}
+            <AnimatePresence mode="wait">
+              {(submitStatus === 'success' || submitStatus === 'error') && feedbackMessage && (
+                <motion.div
+                  key={submitStatus}
+                  role={submitStatus === 'error' ? 'alert' : 'status'}
+                  aria-live="polite"
+                  initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reducedMotion ? undefined : { opacity: 0, y: -4 }}
+                  transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                  className={`mt-6 flex items-start gap-3 rounded-2xl border p-4 ${
+                    submitStatus === 'success'
+                      ? 'border-[var(--accent-strong)] bg-[var(--bg-subtle)]'
+                      : 'border-red-500/40 bg-red-500/5'
+                  }`}
+                >
+                  {submitStatus === 'success' ? (
+                    <CheckCircle2
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-primary)]"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <AlertCircle
+                      className="mt-0.5 h-4 w-4 shrink-0 text-red-500"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <div>
+                    <p className="text-sm font-medium text-[var(--text-primary)]">
+                      {submitStatus === 'success' ? 'Message delivered' : 'Submission failed'}
+                    </p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                      {feedbackMessage}
+                    </p>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </form>
         </div>
       </div>
