@@ -1,4 +1,4 @@
-export type ProjectStatus = 'Completed' | 'In Development' | 'Hackathon Prototype';
+export type ProjectStatus = 'Completed' | 'In Development';
 
 export interface ArchitectureStep {
   label: string;
@@ -24,7 +24,13 @@ export interface ProjectItem {
   liveLabel?: string;
   screenshotPath?: string;
   screenshotAlt?: string;
-  previewKind: 'enterprise-rag' | 'gima-ai' | 'semiconductor-ml' | 'bhoomi-ai' | 'leave-automation' | 'cli-chatbot';
+  previewKind:
+    | 'enterprise-rag'
+    | 'gima-ai'
+    | 'semiconductor-ml'
+    | 'leave-automation'
+    | 'sih-land-gov'
+    | 'cli-chatbot';
 }
 
 export const FEATURED_PROJECTS: ProjectItem[] = [
@@ -57,7 +63,8 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     liveUrl: 'https://gimaai.streamlit.app/',
     liveLabel: 'Live Demo',
     screenshotPath: 'images/projects/gima-ai.png',
-    screenshotAlt: 'Live Gima AI Streamlit interface showing PDF upload sidebar, voice recorder, and chat prompt',
+    screenshotAlt:
+      'Live Gima AI Streamlit interface showing PDF upload sidebar, voice recorder, and chat prompt',
     previewKind: 'gima-ai',
   },
   {
@@ -114,10 +121,12 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     ],
     technologies: ['Python', 'Scikit-learn', 'Pandas', 'NumPy', 'Imbalanced-learn'],
     githubUrl: 'https://github.com/ArjunM54/Semiconductor-ML',
-    liveUrl: 'https://colab.research.google.com/drive/1PA2JfQiD1lKNUfREd5ZKiAVBtQrdRn0h?usp=sharing#scrollTo=0cb8f4fc',
+    liveUrl:
+      'https://colab.research.google.com/drive/1PA2JfQiD1lKNUfREd5ZKiAVBtQrdRn0h?usp=sharing#scrollTo=0cb8f4fc',
     liveLabel: 'Colab Notebook',
     screenshotPath: 'images/projects/semiconductor-ml.png',
-    screenshotAlt: 'Train vs Test Accuracy comparison chart for Random Forest, SVM, and Naive Bayes from Semiconductor-ML notebook',
+    screenshotAlt:
+      'Train vs Test Accuracy comparison chart for Random Forest, SVM, and Naive Bayes from Semiconductor-ML notebook',
     previewKind: 'semiconductor-ml',
   },
 ];
@@ -127,65 +136,64 @@ export const ADDITIONAL_PROJECTS: ProjectItem[] = [
     id: 'leave-management-automation',
     number: '04',
     title: 'Employee Leave Management Automation',
-    subtitle: 'AI-Powered HR Workflow & Telegram Bot',
+    subtitle: 'AI Agent Workflow with n8n, Gemini & Telegram',
     status: 'Completed',
     year: '2026',
     category: 'AI Automation',
     problem:
-      'Manual leave requests, balance lookups, and HR approval tracking across spreadsheets create delays and repetitive back-and-forth messaging.',
+      'Manual employee leave inquiries, balance lookups, and leave record updates across spreadsheets require repetitive HR coordination.',
     solution:
-      'Built an automated leave operations workflow connecting Telegram Bot API, n8n orchestration, Gemini API for natural-language employee queries, and Google Sheets as a centralized leave balance and approval datastore.',
+      'Built an n8n AI Agent workflow triggered by Telegram messages that uses Google Gemini, conversational window memory, a custom Code tool, and Google Sheets tools to read employee/leave records, update leave entries, and reply via Telegram.',
     architectureHighlights: [
-      'LLM-powered agent interprets employee leave queries and retrieves individual leave balances.',
-      'Connected Google Sheets as the central record store for employee details, balances, and applications.',
-      'Automated HR approval and rejection routing in n8n with instant status updates delivered via Telegram.',
+      'Telegram Trigger listens for incoming employee messages and dispatches replies via Telegram Send Message.',
+      'LangChain AI Agent powered by Google Gemini Chat Model and Simple Memory window buffer.',
+      'Integrated three Google Sheets tool nodes (Employee look up, leave lookup, leave update) plus a Code Tool.',
     ],
     architectureFlow: [
-      { label: 'Telegram Bot', detail: 'Employee query & status notifications' },
-      { label: 'n8n + Gemini API', detail: 'Intent understanding & workflow routing' },
-      { label: 'Google Sheets', detail: 'Centralized records & leave balances' },
-      { label: 'HR Approval', detail: 'Automated approve/reject status loop' },
+      { label: 'Telegram Trigger', detail: 'Receives employee message updates' },
+      { label: 'AI Agent + Gemini', detail: 'Intent reasoning & Simple Memory' },
+      { label: 'Sheets + Code Tool', detail: 'Employee/leave lookup & append' },
+      { label: 'Telegram Reply', detail: 'Automated leave status response' },
     ],
-    technologies: ['Python', 'n8n', 'Gemini API', 'Telegram Bot API', 'Google Sheets'],
-    githubUrl: 'https://github.com/ArjunM54',
-    githubLabel: 'GitHub Profile',
+    technologies: ['n8n', 'Gemini API', 'Telegram Bot API', 'Google Sheets', 'JavaScript'],
+    githubUrl: 'https://github.com/ArjunM54/Employee-Leave-Automation',
+    screenshotPath: 'images/projects/employee-leave-automation.png',
+    screenshotAlt:
+      'n8n Employee Leave Automation workflow showing Telegram Trigger, AI Agent, Google Gemini, Simple Memory, Code Tool, and Google Sheets nodes',
     previewKind: 'leave-automation',
   },
   {
-    id: 'bhoomi-ai',
+    id: 'sih-land-governance',
     number: '05',
-    title: 'BhoomiAI — Land Governance',
-    subtitle: 'AI-Powered GIS Intelligence (SIH26014)',
-    status: 'Hackathon Prototype',
+    title: 'SIH GUI – Land Governance',
+    subtitle: 'Role-Based Digital Land Governance Platform',
+    status: 'Completed',
     year: '2026',
-    category: 'Computer Vision & GIS',
+    category: 'Full-Stack Web & RBAC',
     problem:
-      'Monitoring land parcel boundaries and identifying unauthorized construction across large areas manually from aerial imagery is slow and error-prone.',
+      'Land records, mutation requests, zoning checks, and property tax services span disconnected departments without unified role-based access or audit trails.',
     solution:
-      'Created a Smart India Hackathon 2026 GIS decision-support prototype combining Leaflet GeoJSON parcel layers, OpenCV aerial image change detection, Shapely point-in-polygon matching, and a transparent 0–100 risk engine for officer verification.',
+      'Built the LandGov multi-portal web platform with dedicated Citizen, 5-Department Officer, and Admin dashboards backed by an Express 5 REST API enforcing JWT authentication, bcryptjs password hashing, parcel-level access checks, and immutable audit logging.',
     architectureHighlights: [
-      'Interactive Leaflet GIS map rendering synthetic land parcel boundaries and risk overlays.',
-      'FastAPI backend with OpenCV change detection and Shapely spatial point-in-polygon matching.',
-      'Transparent weighted risk scoring (0–100) feeding an officer alert and verification audit panel.',
+      'Three role-specific frontends (citizen-dashboard.html, officer-dashboard.html, admin-dashboard.html).',
+      'Express 5 backend with JWT authMiddleware, permission/officer-type guards, and bcryptjs hashing.',
+      'Supports 5 specialized officer departments (Cadastral, RoR, Registration, Land Use, Property Tax) plus Multer & pdf-parse.',
+      'Includes Phase 10 security suite (backend/tests/testPhase10.js) validating parcel access & data field redaction.',
     ],
     architectureFlow: [
-      { label: 'Aerial Imagery', detail: 'Baseline vs. survey image upload' },
-      { label: 'OpenCV + Shapely', detail: 'Contour diff & parcel matching' },
-      { label: 'Risk Engine', detail: 'Transparent 0–100 score + alert' },
-      { label: 'Next.js + Leaflet', detail: 'Officer review & audit sign-off' },
+      { label: 'Role Portals', detail: 'Citizen, 5 Officers & Admin UIs' },
+      { label: 'JWT Auth Guard', detail: 'authMiddleware + bcryptjs verify' },
+      { label: 'Parcel & Field ACL', detail: 'parcelAccess + accessControl checks' },
+      { label: 'Express + Audit Log', detail: 'Department APIs + auditService' },
     ],
-    technologies: ['Next.js', 'TypeScript', 'FastAPI', 'OpenCV', 'Leaflet', 'Shapely'],
-    githubUrl: 'https://github.com/ArjunM54/Boomi_Ai',
-    liveUrl: 'https://arjunm54.github.io/Boomi_Ai/',
-    liveLabel: 'Live Prototype',
-    screenshotPath: 'images/projects/bhoomi-ai.png',
-    screenshotAlt: 'Live BhoomiAI dashboard showing GIS navigation, survey parcel search, and hackathon demo controls',
-    previewKind: 'bhoomi-ai',
+    technologies: ['JavaScript', 'Node.js', 'Express 5', 'JWT', 'bcryptjs', 'Multer'],
+    githubUrl: 'https://github.com/ArjunM54/SIH-GUI-land-governence',
+    previewKind: 'sih-land-gov',
   },
   {
     id: 'cli-chatbot',
     number: '06',
-    title: 'CLI AI Chatbot (Local LLM)',
+    title: 'CLI AI Chatbot',
     subtitle: 'Streaming Terminal Assistant with Ollama',
     status: 'Completed',
     year: '2026',
@@ -206,6 +214,8 @@ export const ADDITIONAL_PROJECTS: ProjectItem[] = [
     ],
     technologies: ['Python', 'Ollama', 'Gemma 3', 'JSON'],
     githubUrl: 'https://github.com/ArjunM54/CLI-Chat-Bot',
+    screenshotPath: 'images/projects/cli-chatbot.png',
+    screenshotAlt: 'CLI AI Chatbot terminal session streaming responses from local Gemma 3 via Ollama',
     previewKind: 'cli-chatbot',
   },
 ];

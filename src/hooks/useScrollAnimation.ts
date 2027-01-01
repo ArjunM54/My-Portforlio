@@ -41,7 +41,7 @@ export function useLenisScroll(reducedMotion: boolean) {
     gsap.ticker.add(rafCallback);
     gsap.ticker.lagSmoothing(0);
 
-    // Expose lenis instance cleanly for smooth anchor scrolling
+    // Expose lenis instance cleanly for smooth anchor scrolling & modal scroll locking
     (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
 
     return () => {
@@ -50,6 +50,16 @@ export function useLenisScroll(reducedMotion: boolean) {
       delete (window as unknown as { __lenis?: Lenis }).__lenis;
     };
   }, [reducedMotion]);
+}
+
+export function pauseLenis() {
+  const lenis = (window as unknown as { __lenis?: Lenis }).__lenis;
+  lenis?.stop();
+}
+
+export function resumeLenis() {
+  const lenis = (window as unknown as { __lenis?: Lenis }).__lenis;
+  lenis?.start();
 }
 
 export function scrollToSection(id: string) {

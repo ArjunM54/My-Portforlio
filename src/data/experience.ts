@@ -58,10 +58,10 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
     id: 'milestone-github',
     period: '2026',
     type: 'Milestone',
-    title: 'Applied AI, RAG & Hackathon Prototypes',
-    organization: 'GitHub & Smart India Hackathon 2026',
+    title: 'Applied AI, RAG & Full-Stack Engineering',
+    organization: 'GitHub & Smart India Hackathon',
     details: [
-      'Deployed Gima AI (RAG + FAISS + EasyOCR + Gemini) on Streamlit Cloud and built BhoomiAI for SIH26014.',
+      'Deployed Gima AI (RAG + FAISS + EasyOCR + Gemini) on Streamlit Cloud and built SIH GUI – Land Governance with 5-officer JWT RBAC.',
       'Automated employee leave workflows integrating n8n, Gemini API, Telegram Bot API, and Google Sheets.',
     ],
   },

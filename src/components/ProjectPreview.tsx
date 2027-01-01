@@ -58,21 +58,22 @@ export function ProjectPreview({ project, mode = 'visual' }: ProjectPreviewProps
     );
   }
 
-  // Real Screenshot Frame (Gima AI, Semiconductor Yield Prediction, BhoomiAI)
+  // Real Screenshot Frame
   if (project.screenshotPath) {
     return (
       <div className="relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] shadow-[var(--shadow-soft)]">
-        {/* Monochrome Device Frame Top Chrome */}
         <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--bg-elevated)] px-4 py-2.5">
           <div className="flex min-w-0 items-center gap-2">
             <span className="h-2 w-2 rounded-full border border-[var(--border-strong)]" />
             <span className="h-2 w-2 rounded-full border border-[var(--border-strong)]" />
             <span className="truncate font-mono-tech text-[11px] text-[var(--text-muted)]">
-              {project.liveUrl ? project.liveUrl.replace(/^https?:\/\//, '').split('/')[0] : project.title}
+              {project.liveUrl
+                ? project.liveUrl.replace(/^https?:\/\//, '').split('/')[0]
+                : project.title}
             </span>
           </div>
           <span className="shrink-0 rounded-full border border-[var(--border)] px-2.5 py-0.5 font-mono-tech text-[10px] text-[var(--text-secondary)]">
-            {project.id === 'semiconductor-ml' ? 'NOTEBOOK OUTPUT' : 'LIVE SCREENSHOT'}
+            {project.id === 'semiconductor-ml' ? 'NOTEBOOK OUTPUT' : 'SCREENSHOT'}
           </span>
         </div>
 
@@ -89,7 +90,7 @@ export function ProjectPreview({ project, mode = 'visual' }: ProjectPreviewProps
     );
   }
 
-  // Bespoke Architectural UI Frame for Enterprise AI Assistant (In Development, no live URL yet)
+  // Dedicated Preview: Enterprise AI Assistant (In Development)
   if (project.previewKind === 'enterprise-rag') {
     return (
       <div
@@ -153,6 +154,51 @@ export function ProjectPreview({ project, mode = 'visual' }: ProjectPreviewProps
         <div className="relative z-10 flex items-center justify-between border-t border-[var(--border)] pt-3 font-mono-tech text-[11px] text-[var(--text-muted)]">
           <span>React 19 · Vite · SQLAlchemy</span>
           <span>UUID Document Store</span>
+        </div>
+      </div>
+    );
+  }
+
+  // Dedicated Preview: SIH GUI – Land Governance (5-Officer RBAC & Express 5 API)
+  if (project.previewKind === 'sih-land-gov') {
+    return (
+      <div
+        aria-label={`${project.title} role-based access preview`}
+        className="relative flex aspect-[16/9] w-full flex-col justify-between overflow-hidden border-b border-[var(--border)] bg-[var(--bg-subtle)] p-4 text-left"
+      >
+        <div className="editorial-grain absolute inset-0 opacity-50" aria-hidden="true" />
+        <div className="relative z-10 flex items-center justify-between gap-2">
+          <span className="truncate font-mono-tech text-[10px] tracking-wider text-[var(--text-muted)] uppercase">
+            LandGov · Express 5 + JWT RBAC
+          </span>
+          <span className="shrink-0 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono-tech text-[9px] text-[var(--text-secondary)]">
+            3 PORTALS · 5 OFFICERS
+          </span>
+        </div>
+
+        <div className="relative z-10 grid grid-cols-3 gap-1.5">
+          {[
+            { role: 'Citizen', sub: 'My Land & Track' },
+            { role: '5 Officers', sub: 'CAD · ROR · REG · LU · TAX' },
+            { role: 'Admin', sub: 'RBAC & Audit Logs' },
+          ].map((portal) => (
+            <div
+              key={portal.role}
+              className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-2"
+            >
+              <span className="block font-mono-tech text-[10px] font-medium text-[var(--text-primary)]">
+                {portal.role}
+              </span>
+              <span className="mt-0.5 block truncate text-[9px] text-[var(--text-muted)]">
+                {portal.sub}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <div className="relative z-10 flex items-center justify-between font-mono-tech text-[9px] text-[var(--text-muted)]">
+          <span>authMiddleware → parcelAccessService</span>
+          <span>30 Security Tests</span>
         </div>
       </div>
     );

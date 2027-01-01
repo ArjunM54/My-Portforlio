@@ -45,7 +45,7 @@ export function About() {
     >
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-12">
         {/* Left Column: Label, Editorial Title & Profile Photograph */}
-        <div className="flex flex-col justify-between gap-10 lg:col-span-5">
+        <div className="flex flex-col justify-between gap-8 lg:col-span-5 lg:gap-10 lg:pb-7">
           <div data-about-reveal>
             <p className="font-mono-tech text-xs tracking-[0.2em] text-[var(--text-muted)] uppercase">
               01 / About

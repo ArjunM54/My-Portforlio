@@ -205,7 +205,7 @@ export function Projects() {
           })}
         </div>
 
-        {/* Additional Projects Area (Leave Automation, BhoomiAI, CLI Chatbot) */}
+        {/* Additional Projects Area (Leave Automation, SIH GUI – Land Governance, CLI Chatbot) */}
         <div className="mt-24 border-t border-[var(--border)] pt-12">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
@@ -213,7 +213,7 @@ export function Projects() {
                 Additional Engineering Projects
               </p>
               <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                AI workflow automation, Smart India Hackathon GIS prototype, and local LLM tooling.
+                AI workflow automation, role-based land governance platform, and local LLM tooling.
               </p>
             </div>
             <a
@@ -252,30 +252,10 @@ export function Projects() {
                   <button
                     type="button"
                     onClick={() => setSelectedProject(project)}
-                    aria-label={`Inspect ${project.title} workflow architecture`}
-                    className="relative flex aspect-[16/9] w-full cursor-pointer flex-col justify-between overflow-hidden border-b border-[var(--border)] bg-[var(--bg-subtle)] p-4 text-left"
+                    aria-label={`Inspect ${project.title} architecture`}
+                    className="block w-full cursor-pointer"
                   >
-                    <div className="editorial-grain absolute inset-0 opacity-50" aria-hidden="true" />
-                    <div className="relative z-10 flex items-center justify-between">
-                      <span className="font-mono-tech text-[10px] tracking-wider text-[var(--text-muted)] uppercase">
-                        {project.previewKind === 'leave-automation' ? 'n8n Workflow' : 'Local CLI'}
-                      </span>
-                      <span className="rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono-tech text-[9px] text-[var(--text-secondary)]">
-                        ARCHITECTURE
-                      </span>
-                    </div>
-                    <div className="relative z-10 grid grid-cols-3 gap-1.5">
-                      {project.architectureFlow.slice(0, 3).map((node) => (
-                        <div
-                          key={node.label}
-                          className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] px-2 py-2"
-                        >
-                          <span className="block truncate font-mono-tech text-[10px] font-medium text-[var(--text-primary)]">
-                            {node.label}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
+                    <ProjectPreview project={project} />
                   </button>
                 )}
 
