@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { ArrowUpRight, Check, Copy, Github, Linkedin, Mail, Send } from 'lucide-react';
 import { MagneticButton } from './MagneticButton';
+import { SectionBackdrop } from './SectionBackdrop';
 
 interface FormValues {
   name: string;
@@ -113,7 +114,8 @@ export function Contact() {
       id="contact"
       className="relative border-t border-[var(--border)] px-4 py-24 sm:px-6 md:py-32 lg:px-10"
     >
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-12">
+      <SectionBackdrop variant="contact" />
+      <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-12">
         {/* Left Column: Editorial Prompt & Direct Channels */}
         <div className="flex flex-col justify-between gap-10 lg:col-span-5">
           <div>

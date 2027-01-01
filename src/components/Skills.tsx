@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { motion } from 'motion/react';
 import { SKILL_CATEGORIES } from '../data/skills';
 import { useReducedMotion } from '../hooks/useScrollAnimation';
+import { SectionBackdrop } from './SectionBackdrop';
 
 export function Skills() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -44,7 +45,8 @@ export function Skills() {
       ref={sectionRef}
       className="relative border-t border-[var(--border)] px-4 py-24 sm:px-6 md:py-32 lg:px-10"
     >
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-12">
+      <SectionBackdrop variant="skills" />
+      <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-12">
         {/* Left Sticky Editorial Column */}
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-28">

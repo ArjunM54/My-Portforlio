@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { TIMELINE_ENTRIES, type TimelineEntry } from '../data/experience';
 import { useReducedMotion } from '../hooks/useScrollAnimation';
+import { SectionBackdrop } from './SectionBackdrop';
 
 const FILTERS: Array<'All' | TimelineEntry['type']> = [
   'All',
@@ -48,7 +49,8 @@ export function Experience() {
       ref={sectionRef}
       className="relative border-t border-[var(--border)] px-4 py-24 sm:px-6 md:py-32 lg:px-10"
     >
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-12">
+      <SectionBackdrop variant="experience" />
+      <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-12">
         {/* Left Sticky Column */}
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-28">

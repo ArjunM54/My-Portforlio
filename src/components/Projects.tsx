@@ -5,6 +5,7 @@ import { ADDITIONAL_PROJECTS, FEATURED_PROJECTS, type ProjectItem } from '../dat
 import { useReducedMotion } from '../hooks/useScrollAnimation';
 import { ProjectModal } from './ProjectModal';
 import { ProjectPreview } from './ProjectPreview';
+import { SectionBackdrop } from './SectionBackdrop';
 
 export function Projects() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -47,7 +48,8 @@ export function Projects() {
       ref={sectionRef}
       className="relative border-t border-[var(--border)] px-4 py-24 sm:px-6 md:py-32 lg:px-10"
     >
-      <div className="mx-auto max-w-7xl">
+      <SectionBackdrop variant="projects" />
+      <div className="relative z-10 mx-auto max-w-7xl">
         {/* Section Header */}
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>

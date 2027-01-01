@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ArrowUpRight, GraduationCap, MapPin } from 'lucide-react';
 import { useReducedMotion } from '../hooks/useScrollAnimation';
+import { SectionBackdrop } from './SectionBackdrop';
 
 const INTEREST_AREAS = [
   'Artificial Intelligence',
@@ -43,9 +44,10 @@ export function About() {
       ref={sectionRef}
       className="relative border-t border-[var(--border)] px-4 py-24 sm:px-6 md:py-32 lg:px-10"
     >
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-12">
+      <SectionBackdrop variant="about" />
+      <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-12">
         {/* Left Column: Label, Editorial Title & Profile Photograph */}
-        <div className="flex flex-col justify-between gap-8 lg:col-span-5 lg:gap-10 lg:pb-7">
+        <div className="flex flex-col justify-start gap-8 lg:col-span-5">
           <div data-about-reveal>
             <p className="font-mono-tech text-xs tracking-[0.2em] text-[var(--text-muted)] uppercase">
               01 / About
