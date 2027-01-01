@@ -177,26 +177,26 @@ export function Contact() {
                 href="https://github.com/ArjunM54"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-12 items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] px-4 py-3 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+                className="flex min-h-12 items-center justify-between gap-2 rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] px-4 py-3 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
               >
-                <span className="flex items-center gap-2.5">
-                  <Github className="h-4 w-4" aria-hidden="true" />
-                  <span>GitHub</span>
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <Github className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span className="truncate">GitHub · ArjunM54</span>
                 </span>
-                <ArrowUpRight className="h-4 w-4 text-[var(--text-muted)]" aria-hidden="true" />
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
               </a>
 
               <a
                 href="https://www.linkedin.com/in/arjunm4017"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-12 items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] px-4 py-3 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+                className="flex min-h-12 items-center justify-between gap-2 rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] px-4 py-3 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
               >
-                <span className="flex items-center gap-2.5">
-                  <Linkedin className="h-4 w-4" aria-hidden="true" />
-                  <span>LinkedIn</span>
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <Linkedin className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span className="truncate">LinkedIn · arjunm4017</span>
                 </span>
-                <ArrowUpRight className="h-4 w-4 text-[var(--text-muted)]" aria-hidden="true" />
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
               </a>
             </div>
           </div>
